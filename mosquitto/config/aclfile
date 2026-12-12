@@ -1,0 +1,11 @@
+user telegraf_user
+topic read kitchen/sensor
+topic read kitchen/led
+
+user mock_pub_user
+topic write kitchen/sensor
+topic read kitchen/led
+
+user hermes_ui_user
+topic write kitchen/led
+topic read kitchen/sensor

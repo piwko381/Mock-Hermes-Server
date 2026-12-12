@@ -1,0 +1,4 @@
+.env
+*.local
+/mosquitto/data
+mosquitto/config/passwd
