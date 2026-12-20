@@ -1,11 +1,17 @@
 user telegraf_user
 topic read kitchen/sensor
 topic read kitchen/led
+topic read kitchen/sensor/status
+topic read kitchen/sensor/enabled
 
 user mock_pub_user
 topic write kitchen/sensor
 topic read kitchen/led
+topic write kitchen/sensor/status
+topic read kitchen/sensor/enabled
 
 user hermes_ui_user
 topic write kitchen/led
 topic read kitchen/sensor
+topic read kitchen/sensor/status
+topic write kitchen/sensor/enabled
