@@ -19,12 +19,26 @@ export interface PublishOptions {
     retain?: boolean
 }
 
+// The browser MQTT client only supports WebSockets. Accept http(s) URLs as a
+// convenience and convert them to their ws(s) equivalents.
+function toWebSocketUrl(brokerUrl: string): string {
+    const trimmed = brokerUrl.trim()
+    if(trimmed.startsWith("http://")){
+        return `ws://${trimmed.slice("http://".length)}`
+    }
+    if(trimmed.startsWith("https://")){
+        return `wss://${trimmed.slice("https://".length)}`
+    }
+    return trimmed
+}
+
 export function useMqtt(
     brokerUrl: string | undefined,
     topics: readonly string[] = [],
     options: IClientOptions = {}
 ){
     const [status, setStatus] = useState<MqttStatus>(brokerUrl ? "connecting": "idle")
+    const [messages, setMessages] = useState<Record<string, MqttMessage>>({})
     const [lastMessage, setLastMessage] = useState<MqttMessage | null>(null)
     const clientRef = useRef<MqttClient | null>(null)
 
@@ -41,7 +55,7 @@ export function useMqtt(
         const parsedTopics = JSON.parse(topicsKey) as string[]
         const parsedOptions = JSON.parse(optionsKey) as IClientOptions
 
-        const client = mqtt.connect(brokerUrl, {
+        const client = mqtt.connect(toWebSocketUrl(brokerUrl), {
             clean: true,
             reconnectPeriod: 3000,
             ...parsedOptions,
@@ -65,11 +79,13 @@ export function useMqtt(
 
         client.on("message", (topic: string, payload: Uint8Array) => {
             const decoder = new TextDecoder("utf-8")
-            setLastMessage({
+            const message: MqttMessage = {
                 topic,
                 payload: decoder.decode(payload),
                 receivedAt: Date.now(),
-            })
+            }
+            setMessages((prev) => ({ ...prev, [topic]: message }))
+            setLastMessage(message)
         })
 
         return () => {
@@ -99,5 +115,5 @@ export function useMqtt(
         []
     )
 
-    return { status, lastMessage, publish }
+    return { status, messages, lastMessage, publish }
 }
